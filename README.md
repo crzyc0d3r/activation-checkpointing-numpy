@@ -1,4 +1,4 @@
-# activation-checkpointing-numpy
+# Activation checkpointing in NumPy
 
 A pure-numpy demonstration of **activation checkpointing** (also called
 gradient checkpointing or activation recomputation) — the memory-saving
@@ -22,16 +22,13 @@ So instead of caching all `n` activations, the network is split into
 segments; only each segment's **input activation** ("checkpoint") is
 stored during the forward pass. During backprop, each segment recomputes
 its interior activations from its checkpoint just in time, uses them, and
-frees them. With segments of size `~sqrt(n)`, peak activation memory
-drops from `O(n)` to `O(sqrt(n))` at the cost of roughly one extra
-forward pass (~20–40% slower steps in practice) — and the freed memory
-often allows a larger batch size, clawing that time back.
+frees them. For $`n`$ equal-sized layers, setting the segment length near $`\sqrt n`$
+reduces peak activation storage from $`O(n)`$ to $`O(\sqrt n)`$ at the cost
+of roughly one extra forward pass.
 
-This repo implements both training modes over the *same* layer code,
-meters activation bytes explicitly, and verifies the gradients are
-**bitwise identical** — recomputation replays exactly the same
-floating-point operations, so checkpointing is a pure memory/runtime
-trade, never an accuracy trade.
+The two modes use the same deterministic layers. The benchmark tracks
+activation bytes and checks that recomputing the forward operations
+reproduces the baseline gradients.
 
 ## Code map
 
@@ -45,21 +42,7 @@ trade, never an accuracy trade.
 
 ## How a checkpointed step flows
 
-```mermaid
-flowchart TD
-    A[Forward pass] --> B{Layer output is a<br/>segment boundary?}
-    B -- yes --> C[Keep as checkpoint]
-    B -- no --> D[Use once, then free]
-    C --> E[Loss at network output]
-    D --> E
-    E --> F[Backward: take last segment]
-    F --> G[Recompute interior activations<br/>from the segment's checkpoint]
-    G --> H[Backprop through segment,<br/>accumulate dW, db]
-    H --> I[Free recomputed activations<br/>and the segment's output]
-    I --> J{More segments?}
-    J -- yes --> F
-    J -- no --> K[Gradients identical to<br/>full-caching backprop]
-```
+![Activation checkpointing in NumPy workflow from Forward pass to Gradients identical to](docs/architecture.svg)
 
 ## Run it
 
@@ -79,10 +62,8 @@ seg_size checkpoints   peak MB  vs full   step ms  slowdown
       64           1     16.00   100.0%      x.xx     ~1.9x
 ```
 
-`seg_size = 1` reproduces full caching exactly. Peak memory is
-**U-shaped**: it is the sum of stored checkpoints (`~n/seg_size`) and the
-segment being rematerialized during backprop (`~seg_size`), so both
-extremes are bad and the minimum sits at `seg_size ~ sqrt(n)` — the
-classic `O(sqrt(n))` result. Runtime, meanwhile, rises monotonically with
-`seg_size` as more activations get recomputed. The plot in `tradeoff.png`
-overlays both curves across segment sizes.
+Setting `seg_size = 1` reproduces full caching. For segment size $`k`$,
+the number of activations held at once scales like $`n/k+k`$. The first
+term counts checkpoints and the second estimates space for the current
+segment. Their sum is smallest near $`k=\sqrt n`$. Compare measured memory
+and runtime across segment sizes in `tradeoff.png`.

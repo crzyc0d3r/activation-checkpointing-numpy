@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="567" height="1369" viewBox="0 0 567 1369" role="img" aria-labelledby="title description">
+  <title id="title">Activation checkpointing in NumPy workflow from Forward pass to Gradients identical to</title>
+  <desc id="description">Forward pass → Layer output is a segment boundary?. Layer output is a segment boundary? → Keep as checkpoint (yes). Layer output is a segment boundary? → Use once, then free (no). Keep as checkpoint → Loss at network output. Use once, then free → Loss at network output. Loss at network output → Backward: take last segment. Backward: take last segment → Recompute interior activations from the segment's checkpoint. Recompute interior activations from the segment's checkpoint → Backprop through segment, accumulate dW, db. Backprop through segment, accumulate dW, db → Free recomputed activations and the segment's output. Free recomputed activations and the segment's output → More segments?. More segments? → Backward: take last segment (yes). More segments? → Gradients identical to full-caching backprop (no).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-split" class="glyph"><path d="M5 24h9q9 0 11-8t11-7h7l-6-6m6 6-6 6M14 24q9 0 11 8t11 7h7l-6-6m6 6-6 6"/></g>
+    <g id="i-stack" class="glyph"><path d="M3 14 24 4l21 10-21 10ZM3 24l21 10 21-10M3 34l21 10 21-10"/></g>
+    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
+  </defs>
+  <rect x="1" y="1" width="565" height="1367" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M257,68.22 C257,78.27 257,89.56 257,100.51" class="edge-bg"/><path d="M257,68.22 C257,78.27 257,89.56 257,100.51" class="edge"/><polygon class="arrow" points="260.61,100.35 257,110.65 253.4,100.35"/></g>
+    <g class="green"><path d="M224.32,191.28 C205.05,213.26 180.58,241.19 160.39,264.21" class="edge-bg"/><path d="M224.32,191.28 C205.05,213.26 180.58,241.19 160.39,264.21" class="edge"/><polygon class="arrow" points="163.26,266.41 153.76,271.78 157.84,261.66"/></g>
+    <g class="red"><path d="M289.92,191.28 C309.33,213.26 333.99,241.19 354.32,264.21" class="edge-bg"/><path d="M289.92,191.28 C309.33,213.26 333.99,241.19 354.32,264.21" class="edge"/><polygon class="arrow" points="356.9,261.68 361.02,271.79 351.5,266.45"/></g>
+    <g class="gray"><path d="M161.77,343.3 C175.79,355.03 191.74,368.38 206.53,380.76" class="edge-bg"/><path d="M161.77,343.3 C175.79,355.03 191.74,368.38 206.53,380.76" class="edge"/><polygon class="arrow" points="208.44,377.66 214.03,387.03 203.81,383.19"/></g>
+    <g class="gray"><path d="M352.93,343.3 C338.81,355.03 322.74,368.38 307.85,380.76" class="edge-bg"/><path d="M352.93,343.3 C338.81,355.03 322.74,368.38 307.85,380.76" class="edge"/><polygon class="arrow" points="310.51,383.23 300.28,387.04 305.9,377.69"/></g>
+    <g class="gray"><path d="M257,458.22 C257,468.27 257,479.55 257,490.51" class="edge-bg"/><path d="M257,458.22 C257,468.27 257,479.55 257,490.51" class="edge"/><polygon class="arrow" points="260.61,490.35 257,500.65 253.4,490.35"/></g>
+    <g class="gray"><path d="M235.15,581.46 C229.05,591.91 222.21,603.64 215.36,615.38" class="edge-bg"/><path d="M235.15,581.46 C229.05,591.91 222.21,603.64 215.36,615.38" class="edge"/><polygon class="arrow" points="218.53,617.1 210.23,624.18 212.3,613.47"/></g>
+    <g class="gray"><path d="M168.75,750.12 C167.99,760.82 167.2,771.98 166.44,782.75" class="edge-bg"/><path d="M168.75,750.12 C167.99,760.82 167.2,771.98 166.44,782.75" class="edge"/><polygon class="arrow" points="170.06,782.66 165.74,792.68 162.87,782.15"/></g>
+    <g class="gray"><path d="M158.28,896.25 C157.48,906.69 156.63,917.86 155.79,928.74" class="edge-bg"/><path d="M158.28,896.25 C157.48,906.69 156.63,917.86 155.79,928.74" class="edge"/><polygon class="arrow" points="159.4,928.88 155.02,938.87 152.21,928.33"/></g>
+    <g class="gray"><path d="M187.19,1042.45 C195.67,1053.92 204.67,1066.09 213,1077.36" class="edge-bg"/><path d="M187.19,1042.45 C195.67,1053.92 204.67,1066.09 213,1077.36" class="edge"/><polygon class="arrow" points="215.84,1075.14 219.06,1085.56 210.04,1079.42"/></g>
+    <g class="green"><path d="M289.51,1088.73 C314.91,1065.27 342,1031.37 342,993.5 342,688 342,688 342,688 342,652.85 322.99,618.74 302.94,592.54" class="edge-bg"/><path d="M289.51,1088.73 C314.91,1065.27 342,1031.37 342,993.5 342,688 342,688 342,688 342,652.85 322.99,618.74 302.94,592.54" class="edge"/><polygon class="arrow" points="300.14,594.81 296.5,584.52 305.76,590.3"/></g>
+    <g class="red"><path d="M246,1157.41 C246,1177.61 246,1203.77 246,1226.56" class="edge-bg"/><path d="M246,1157.41 C246,1177.61 246,1203.77 246,1226.56" class="edge"/><polygon class="arrow" points="249.61,1226.36 246,1236.66 242.4,1226.36"/></g>
+    <g class="ink"><rect class="node" x="161.5" y="0" width="191" height="68" rx="14"/><circle class="well" cx="192.5" cy="34" r="20"/><use xlink:href="#i-doc" transform="translate(179.3,20.8) scale(.55)"/><text x="278" y="40" class="main">Forward pass</text></g>
+    <g class="amber"><rect class="node" x="132.5" y="115" width="249" height="76" rx="14"/><circle class="well" cx="163.5" cy="153" r="20"/><use xlink:href="#i-split" transform="translate(150.3,139.8) scale(.55)"/><text x="278" y="147.5" class="main">Layer output is a</text><text x="278" y="170.5" class="sub">segment boundary?</text></g>
+    <g class="green"><rect class="node" x="0" y="275" width="244" height="68" rx="14"/><circle class="well" cx="31" cy="309" r="20"/><use xlink:href="#i-db" transform="translate(17.8,295.8) scale(.55)"/><text x="143" y="315" class="main">Keep as checkpoint</text></g>
+    <g class="blue"><rect class="node" x="271.5" y="275" width="243" height="68" rx="14"/><circle class="well" cx="302.5" cy="309" r="20"/><use xlink:href="#i-stack" transform="translate(289.3,295.8) scale(.55)"/><text x="414" y="315" class="main">Use once, then free</text></g>
+    <g class="green"><rect class="node" x="118.5" y="390" width="277" height="68" rx="14"/><circle class="well" cx="149.5" cy="424" r="20"/><use xlink:href="#i-bars" transform="translate(136.3,410.8) scale(.55)"/><text x="278" y="430" class="main">Loss at network output</text></g>
+    <g class="violet"><rect class="node" x="136" y="505" width="242" height="76" rx="14"/><circle class="well" cx="167" cy="543" r="20"/><use xlink:href="#i-tune" transform="translate(153.8,529.8) scale(.55)"/><text x="278" y="537.5" class="main">Backward: take last</text><text x="278" y="560.5" class="main">segment</text></g>
+    <g class="green"><rect class="node" x="50" y="628" width="246" height="122" rx="14"/><circle class="well" cx="81" cy="689" r="20"/><use xlink:href="#i-db" transform="translate(67.8,675.8) scale(.55)"/><text x="194" y="660.5" class="main">Recompute interior</text><text x="194" y="683.5" class="main">activations</text><text x="194" y="706.5" class="sub">from the segment's</text><text x="194" y="729.5" class="sub">checkpoint</text></g>
+    <g class="green"><rect class="node" x="40" y="797" width="244" height="99" rx="14"/><circle class="well" cx="71" cy="846.5" r="20"/><use xlink:href="#i-db" transform="translate(57.8,833.3) scale(.55)"/><text x="183" y="829.5" class="main">Backprop through</text><text x="183" y="852.5" class="main">segment,</text><text x="183" y="875.5" class="sub">accumulate dW, db</text></g>
+    <g class="green"><rect class="node" x="1" y="943" width="300" height="99" rx="14"/><circle class="well" cx="32" cy="992.5" r="20"/><use xlink:href="#i-check" transform="translate(18.8,979.3) scale(.55)"/><text x="172" y="975.5" class="main">Free recomputed</text><text x="172" y="998.5" class="main">activations</text><text x="172" y="1021.5" class="sub">and the segment's output</text></g>
+    <g class="amber"><rect class="node" x="136" y="1089" width="220" height="68" rx="14"/><circle class="well" cx="167" cy="1123" r="20"/><use xlink:href="#i-split" transform="translate(153.8,1109.8) scale(.55)"/><text x="267" y="1129" class="main">More segments?</text></g>
+    <g class="ink"><rect class="node" x="113" y="1241" width="266" height="76" rx="14"/><circle class="well" cx="144" cy="1279" r="20"/><use xlink:href="#i-tune" transform="translate(130.8,1265.8) scale(.55)"/><text x="267" y="1273.5" class="main">Gradients identical to</text><text x="267" y="1296.5" class="sub">full-caching backprop</text></g>
+    <g class="green"><rect class="pill" x="205.59" y="218" width="48" height="30" rx="10"/><text x="229.59" y="238.6" class="badge">yes</text></g>
+    <g class="red"><rect class="pill" x="345.18" y="218" width="43" height="30" rx="10"/><text x="366.68" y="238.6" class="badge">no</text></g>
+    <g class="green"><rect class="pill" x="346" y="831.5" width="48" height="30" rx="10"/><text x="370" y="852.1" class="badge">yes</text></g>
+    <g class="red"><rect class="pill" x="250" y="1184" width="43" height="30" rx="10"/><text x="271.5" y="1204.6" class="badge">no</text></g>
+  </g>
+</svg>
